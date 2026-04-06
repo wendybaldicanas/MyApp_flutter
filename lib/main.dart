@@ -37,7 +37,6 @@ class MainPage extends StatefulWidget {
 class _MainPageState extends State<MainPage> {
   int currentIndex = 0;
 
-  // Pages list
   final List<Widget> pages = const [
     HomePage(),
     ProfilePage(),
@@ -51,19 +50,57 @@ class _MainPageState extends State<MainPage> {
     });
   }
 
+  // ANIMATIONS & TRANSITIONS (Fade + Slide)
+  Widget buildAnimatedPage() {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 500),
+
+      // TRANSITION ANIMATION (Fade + Slide)
+      transitionBuilder: (child, animation) {
+        final slide = Tween(
+          begin: const Offset(0.2, 0),
+          end: Offset.zero,
+        ).animate(animation);
+
+        return FadeTransition( // 🔥 FADE TRANSITION
+          opacity: animation,
+          child: SlideTransition( // 🔥 SLIDE TRANSITION
+            position: slide,
+            child: child,
+          ),
+        );
+      },
+
+      child: KeyedSubtree(
+        key: ValueKey(currentIndex),
+        child: pages[currentIndex],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // ✨ APPBAR (can be animated later)
       appBar: AppBar(
         title: const Text("My App"),
         centerTitle: true,
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.blue, Colors.purple],
+            ),
+          ),
+        ),
       ),
 
-      // Drawer menu
+      // DRAWER
       drawer: Drawer(
         child: Column(
           children: [
-            Container(
+            // IMPLICIT ANIMATION (AnimatedContainer)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 500),
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(
@@ -72,12 +109,20 @@ class _MainPageState extends State<MainPage> {
                 ),
               ),
               child: const SafeArea(
-                child: Text(
-                  "Menu",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 26,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CircleAvatar(radius: 30, child: Icon(Icons.person)),
+                    SizedBox(height: 10),
+                    Text(
+                      "Wendy User",
+                      style: TextStyle(color: Colors.white, fontSize: 18),
+                    ),
+                    Text(
+                      "Student Developer",
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -90,54 +135,71 @@ class _MainPageState extends State<MainPage> {
         ),
       ),
 
-      // Page display with animation
-      body: AnimatedSwitcher(
+      // ANIMATED BODY
+      body: buildAnimatedPage(),
+
+      // IMPLICIT ANIMATION (Floating button scaling)
+      floatingActionButton: AnimatedScale(
+        scale: 1.0,
         duration: const Duration(milliseconds: 300),
-        child: pages[currentIndex],
+        child: FloatingActionButton(
+          onPressed: () {},
+          child: const Icon(Icons.add),
+        ),
       ),
 
-      // Bottom navigation
+      // BOTTOM NAV WITH ANIMATION
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(12),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: BottomNavigationBar(
-            currentIndex: currentIndex,
-            onTap: changePage,
-            type: BottomNavigationBarType.fixed,
-            selectedItemColor: Colors.blue,
-            unselectedItemColor: Colors.grey,
-            items: const [
-              BottomNavigationBarItem(
-                  icon: Icon(Icons.home), label: "Home"),
-              BottomNavigationBarItem(
-                  icon: Icon(Icons.person), label: "Profile"),
-              BottomNavigationBarItem(
-                  icon: Icon(Icons.message), label: "Message"),
-              BottomNavigationBarItem(
-                  icon: Icon(Icons.settings), label: "Settings"),
-            ],
+          borderRadius: BorderRadius.circular(25),
+
+          // IMPLICIT ANIMATION (AnimatedContainer)
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 400),
+            child: BottomNavigationBar(
+              currentIndex: currentIndex,
+              onTap: changePage,
+              type: BottomNavigationBarType.fixed,
+              selectedItemColor: Colors.blue,
+              unselectedItemColor: Colors.grey,
+              backgroundColor: Colors.white,
+              elevation: 10,
+              items: const [
+                BottomNavigationBarItem(
+                    icon: Icon(Icons.home), label: "Home"),
+                BottomNavigationBarItem(
+                    icon: Icon(Icons.person), label: "Profile"),
+                BottomNavigationBarItem(
+                    icon: Icon(Icons.message), label: "Message"),
+                BottomNavigationBarItem(
+                    icon: Icon(Icons.settings), label: "Settings"),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  // Drawer item widget
+  // DRAWER ITEM WITH FADE ANIMATION
   Widget drawerItem(IconData icon, String title, int index) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      selected: currentIndex == index,
-      selectedTileColor: Colors.blue.withOpacity(0.1),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 300), // 🔥 FADE
+      opacity: 1,
+      child: ListTile(
+        leading: Icon(icon),
+        title: Text(title),
+        selected: currentIndex == index,
+        selectedTileColor: Colors.blue.withOpacity(0.1),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        onTap: () {
+          changePage(index);
+          Navigator.pop(context);
+        },
       ),
-      onTap: () {
-        changePage(index);
-        Navigator.pop(context);
-      },
     );
   }
 }
-
